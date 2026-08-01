@@ -63,12 +63,24 @@ export default function App() {
 
   return (
     <ConfigProvider theme={brandTheme}>
-      {/* h-screen + overflow-hidden prevents page-level scrolling */}
-      <div className="h-screen w-screen overflow-hidden bg-slate-50 flex flex-col font-sans">
+      {/* 
+        - Tool pages: min-h-screen (Scrollable on all devices)
+        - Main page (Laptop/Desktop): md:h-screen md:overflow-hidden (Locked scroll)
+        - Main page (Mobile): min-h-screen (Scrollable)
+      */}
+      <div
+        className={`w-screen bg-slate-50 flex flex-col font-sans ${
+          !activeTool ? 'min-h-screen md:h-screen md:overflow-hidden' : 'min-h-screen'
+        }`}
+      >
         <Header currentTool={activeTool || undefined} onGoHome={() => setActiveTool(null)} />
 
-        {/* Flexible workspace container that occupies exact remaining vertical space */}
-        <main className="flex-1 overflow-hidden flex flex-col justify-between">
+        {/* Flexible workspace container */}
+        <main
+          className={`flex-1 flex flex-col ${
+            !activeTool ? 'justify-between overflow-y-auto md:overflow-hidden' : 'py-4'
+          }`}
+        >
           {activeTool === 'jwt-decoder' && <JwtDecoder />}
           {activeTool === 'svg-converter' && <SvgConverter />}
           {activeTool === 'json-formatter' && <JsonFormatter />}
