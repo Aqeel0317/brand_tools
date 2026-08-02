@@ -7,6 +7,9 @@ import { JwtDecoder } from './tools/JwtDecoder';
 import { SvgConverter } from './tools/SvgConverter';
 import { JsonFormatter } from './tools/JsonFormatter';
 import { ImageResizer } from './tools/ImageResizer';
+import { ColorContrastChecker } from './tools/ColorContrastChecker';
+import { CsvJsonConverter } from './tools/CsvJsonConverter';
+import { ImageCompressor } from './tools/ImageCompressor';
 import { 
   Key, 
   Image as ImageIcon, 
@@ -17,7 +20,10 @@ import {
   Zap, 
   Lock, 
   Sparkles, 
-  ArrowRight 
+  ArrowRight,
+  Contrast,
+  FileSpreadsheet,
+  Minimize2,
 } from 'lucide-react';
 
 interface ToolCard {
@@ -77,6 +83,39 @@ const TOOLS_LIST: ToolCard[] = [
     metaTitle: 'Free Online Image Resizer & Multi-Point Cropper | Brand Elevate Tools',
     metaDesc: 'Resize photos, crop from any anchor point, and output high-res PNG/JPG files entirely within your web browser.',
   },
+  {
+    id: 'color-contrast-checker',
+    title: 'Color Contrast Checker',
+    description: 'Check foreground and background color pairs against WCAG AA/AAA accessibility thresholds instantly.',
+    category: 'Design',
+    icon: <Contrast className="w-5 h-5 text-sky-600" />,
+    isReady: true,
+    badge: 'Accessibility',
+    metaTitle: 'Free WCAG Color Contrast Checker Online | Brand Elevate Tools',
+    metaDesc: 'Test text and background color combinations against WCAG 2.1 AA and AAA contrast ratio requirements. Instant results, zero uploads.',
+  },
+  {
+    id: 'csv-json-converter',
+    title: 'CSV ⇄ JSON Converter',
+    description: 'Convert CSV spreadsheet data to JSON, or JSON arrays back to clean CSV rows, entirely in your browser.',
+    category: 'Developer',
+    icon: <FileSpreadsheet className="w-5 h-5 text-teal-600" />,
+    isReady: true,
+    badge: 'Fast',
+    metaTitle: 'Free CSV to JSON & JSON to CSV Converter | Brand Elevate Tools',
+    metaDesc: 'Convert CSV files to JSON or JSON arrays to CSV instantly online. Client-side processing keeps spreadsheet data private.',
+  },
+  {
+    id: 'image-compressor',
+    title: 'Image Compressor',
+    description: 'Reduce photo file size with an adjustable quality slider and live before/after size comparison.',
+    category: 'Design',
+    icon: <Minimize2 className="w-5 h-5 text-orange-600" />,
+    isReady: true,
+    badge: 'Popular',
+    metaTitle: 'Free Online Image Compressor - Reduce Photo File Size | Brand Elevate Tools',
+    metaDesc: 'Compress JPG, PNG, and WebP images online without losing control over quality. No file size limits, no uploads to a server.',
+  },
 ];
 
 export default function App() {
@@ -120,22 +159,21 @@ export default function App() {
 
   return (
     <ConfigProvider theme={brandTheme}>
-      <div
-        className={`w-screen bg-slate-50 flex flex-col font-sans ${
-          !activeTool ? 'min-h-screen md:h-screen md:overflow-hidden' : 'min-h-screen'
-        }`}
-      >
+      <div className="w-screen min-h-screen bg-slate-50 flex flex-col font-sans">
         <Header currentTool={activeTool || undefined} onGoHome={() => setActiveTool(null)} />
 
         <main
-          className={`flex-1 flex flex-col ${
-            !activeTool ? 'justify-between overflow-y-auto md:overflow-hidden' : 'py-4'
+          className={`flex-1 flex flex-col overflow-y-auto ${
+            !activeTool ? 'justify-between' : 'py-4'
           }`}
         >
           {activeTool === 'jwt-decoder' && <JwtDecoder />}
           {activeTool === 'svg-converter' && <SvgConverter />}
           {activeTool === 'json-formatter' && <JsonFormatter />}
           {activeTool === 'image-resizer' && <ImageResizer />}
+          {activeTool === 'color-contrast-checker' && <ColorContrastChecker />}
+          {activeTool === 'csv-json-converter' && <CsvJsonConverter />}
+          {activeTool === 'image-compressor' && <ImageCompressor />}
 
           {!activeTool && (
             <div className="max-w-6xl w-full mx-auto px-6 py-4 flex-1 flex flex-col justify-between">
