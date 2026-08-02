@@ -10,6 +10,7 @@ import { ImageResizer } from './tools/ImageResizer';
 import { ColorContrastChecker } from './tools/ColorContrastChecker';
 import { CsvJsonConverter } from './tools/CsvJsonConverter';
 import { ImageCompressor } from './tools/ImageCompressor';
+import { VideoConverter } from './tools/VideoConverter';
 import { 
   Key, 
   Image as ImageIcon, 
@@ -24,6 +25,7 @@ import {
   Contrast,
   FileSpreadsheet,
   Minimize2,
+  Film,
 } from 'lucide-react';
 
 interface ToolCard {
@@ -116,6 +118,17 @@ const TOOLS_LIST: ToolCard[] = [
     metaTitle: 'Free Online Image Compressor - Reduce Photo File Size | Brand Elevate Tools',
     metaDesc: 'Compress JPG, PNG, and WebP images online without losing control over quality. No file size limits, no uploads to a server.',
   },
+  {
+    id: 'video-converter',
+    title: 'MOV to MP4 Converter',
+    description: 'Convert QuickTime .mov videos into universally-playable .mp4 files instantly, up to 200MB, right in your browser.',
+    category: 'Utility',
+    icon: <Film className="w-5 h-5 text-rose-600" />,
+    isReady: true,
+    badge: 'New Tool',
+    metaTitle: 'Free MOV to MP4 Converter Online | Brand Elevate Tools',
+    metaDesc: 'Convert .mov video files to .mp4 online for free, up to 200MB. Fast, lossless, browser-based conversion with zero uploads.',
+  },
 ];
 
 export default function App() {
@@ -174,6 +187,7 @@ export default function App() {
           {activeTool === 'color-contrast-checker' && <ColorContrastChecker />}
           {activeTool === 'csv-json-converter' && <CsvJsonConverter />}
           {activeTool === 'image-compressor' && <ImageCompressor />}
+          {activeTool === 'video-converter' && <VideoConverter />}
 
           {!activeTool && (
             <div className="max-w-6xl w-full mx-auto px-6 py-4 flex-1 flex flex-col justify-between">
@@ -218,7 +232,7 @@ export default function App() {
                 />
 
                 <div className="flex items-center gap-1.5">
-                  {['All', 'Developer', 'Design'].map((cat) => (
+                  {['All', 'Developer', 'Design', 'Utility'].map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
