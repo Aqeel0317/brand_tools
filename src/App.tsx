@@ -1,12 +1,24 @@
 // src/App.tsx
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ConfigProvider, Card, Tag, Input } from 'antd';
 import { brandTheme } from './themeConfig';
 import { Header } from './components/Header';
 import { JwtDecoder } from './tools/JwtDecoder';
 import { SvgConverter } from './tools/SvgConverter';
 import { JsonFormatter } from './tools/JsonFormatter';
-import { Key, Image as ImageIcon, Code, Search, ShieldCheck, Zap, Lock, Sparkles, ArrowRight } from 'lucide-react';
+import { ImageResizer } from './tools/ImageResizer';
+import { 
+  Key, 
+  Image as ImageIcon, 
+  Code, 
+  Crop, 
+  Search, 
+  ShieldCheck, 
+  Zap, 
+  Lock, 
+  Sparkles, 
+  ArrowRight 
+} from 'lucide-react';
 
 interface ToolCard {
   id: string;
@@ -16,6 +28,8 @@ interface ToolCard {
   icon: React.ReactNode;
   isReady: boolean;
   badge?: string;
+  metaTitle: string;
+  metaDesc: string;
 }
 
 const TOOLS_LIST: ToolCard[] = [
@@ -27,6 +41,8 @@ const TOOLS_LIST: ToolCard[] = [
     icon: <Key className="w-5 h-5 text-blue-600" />,
     isReady: true,
     badge: 'Popular',
+    metaTitle: 'Free JWT Token Inspector & Decoder | Brand Elevate Tools',
+    metaDesc: 'Decode JSON Web Tokens (JWT) safely in your browser. Inspect header, payload, claims, and expiration timestamps offline.',
   },
   {
     id: 'svg-converter',
@@ -36,6 +52,8 @@ const TOOLS_LIST: ToolCard[] = [
     icon: <ImageIcon className="w-5 h-5 text-purple-600" />,
     isReady: true,
     badge: 'HD Quality',
+    metaTitle: 'Free SVG to PNG & WebP Converter Online | Brand Elevate Tools',
+    metaDesc: 'Convert vector SVG images into transparent PNG or lightweight WebP files. High resolution, zero server uploads.',
   },
   {
     id: 'json-formatter',
@@ -45,6 +63,19 @@ const TOOLS_LIST: ToolCard[] = [
     icon: <Code className="w-5 h-5 text-emerald-600" />,
     isReady: true,
     badge: 'Essential',
+    metaTitle: 'Online JSON Formatter, Validator & Minifier | Brand Elevate Tools',
+    metaDesc: 'Format, beautify, validate, and minify JSON online. Fast client-side execution for software developers.',
+  },
+  {
+    id: 'image-resizer',
+    title: 'Image Resizer & Cropper',
+    description: 'Resize, drag, and crop images from any handle with explicit pixel controls and zero server uploads.',
+    category: 'Design',
+    icon: <Crop className="w-5 h-5 text-indigo-600" />,
+    isReady: true,
+    badge: 'New Tool',
+    metaTitle: 'Free Online Image Resizer & Multi-Point Cropper | Brand Elevate Tools',
+    metaDesc: 'Resize photos, crop from any anchor point, and output high-res PNG/JPG files entirely within your web browser.',
   },
 ];
 
@@ -52,6 +83,32 @@ export default function App() {
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  // Dynamic Page Title & Meta Description update for SEO
+  useEffect(() => {
+    const activeToolData = TOOLS_LIST.find((t) => t.id === activeTool);
+
+    if (activeToolData) {
+      document.title = activeToolData.metaTitle;
+      updateMetaTag('description', activeToolData.metaDesc);
+    } else {
+      document.title = 'Brand Elevate Tools - Free Browser Utilities for Developers & Designers';
+      updateMetaTag(
+        'description',
+        'Collection of fast, 100% private client-side utilities including JWT Decoder, SVG Converter, JSON Formatter, and Image Resizer.'
+      );
+    }
+  }, [activeTool]);
+
+  const updateMetaTag = (name: string, content: string) => {
+    let element = document.querySelector(`meta[name="${name}"]`);
+    if (!element) {
+      element = document.createElement('meta');
+      element.setAttribute('name', name);
+      document.head.appendChild(element);
+    }
+    element.setAttribute('content', content);
+  };
 
   const filteredTools = TOOLS_LIST.filter((tool) => {
     const matchesSearch =
@@ -63,11 +120,6 @@ export default function App() {
 
   return (
     <ConfigProvider theme={brandTheme}>
-      {/* 
-        - Tool pages: min-h-screen (Scrollable on all devices)
-        - Main page (Laptop/Desktop): md:h-screen md:overflow-hidden (Locked scroll)
-        - Main page (Mobile): min-h-screen (Scrollable)
-      */}
       <div
         className={`w-screen bg-slate-50 flex flex-col font-sans ${
           !activeTool ? 'min-h-screen md:h-screen md:overflow-hidden' : 'min-h-screen'
@@ -75,7 +127,6 @@ export default function App() {
       >
         <Header currentTool={activeTool || undefined} onGoHome={() => setActiveTool(null)} />
 
-        {/* Flexible workspace container */}
         <main
           className={`flex-1 flex flex-col ${
             !activeTool ? 'justify-between overflow-y-auto md:overflow-hidden' : 'py-4'
@@ -84,6 +135,7 @@ export default function App() {
           {activeTool === 'jwt-decoder' && <JwtDecoder />}
           {activeTool === 'svg-converter' && <SvgConverter />}
           {activeTool === 'json-formatter' && <JsonFormatter />}
+          {activeTool === 'image-resizer' && <ImageResizer />}
 
           {!activeTool && (
             <div className="max-w-6xl w-full mx-auto px-6 py-4 flex-1 flex flex-col justify-between">
@@ -98,7 +150,7 @@ export default function App() {
                 </h1>
 
                 <p className="text-slate-500 text-xs md:text-sm max-w-lg mx-auto">
-                  Browser-based utilities for maximum productivity. Clean data, convert assets, and debug code instantly without uploading files.
+                  Browser-based utilities for maximum productivity. Clean data, convert assets, crop photos, and debug code instantly without uploading files.
                 </p>
 
                 {/* Trust Badges */}
@@ -119,7 +171,7 @@ export default function App() {
               <div className="flex items-center justify-between gap-4 bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs my-2">
                 <Input
                   prefix={<Search className="w-4 h-4 text-slate-400 mr-1.5" />}
-                  placeholder="Search tools (e.g., JSON, SVG, JWT)..."
+                  placeholder="Search tools (e.g., JSON, Image, SVG, JWT)..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="max-w-xs border-slate-200 text-xs"
@@ -145,7 +197,7 @@ export default function App() {
               </div>
 
               {/* Tools Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 my-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-auto">
                 {filteredTools.map((tool) => (
                   <Card
                     key={tool.id}
@@ -203,7 +255,7 @@ export default function App() {
           <div className="max-w-6xl mx-auto px-6 flex justify-between items-center">
             <p>© {new Date().getFullYear()} Brand Elevate Tools.</p>
             <div className="flex gap-4">
-              <a href="https://brandselevate.com" target="_blank" rel="noreferrer" className="hover:text-blue-600">
+              <a href="https://brandselevates.online" target="_blank" rel="noreferrer" className="hover:text-blue-600">
                 Main Site
               </a>
               <span className="text-slate-300">|</span>
