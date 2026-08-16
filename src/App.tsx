@@ -11,6 +11,7 @@ import { ColorContrastChecker } from './tools/ColorContrastChecker';
 import { CsvJsonConverter } from './tools/CsvJsonConverter';
 import { ImageCompressor } from './tools/ImageCompressor';
 import { VideoConverter } from './tools/VideoConverter';
+// import { ApiCollectorTool } from './tools/ApiCollectorTool';
 import { 
   Key, 
   Image as ImageIcon, 
@@ -26,19 +27,33 @@ import {
   FileSpreadsheet,
   Minimize2,
   Film,
+  Puzzle,
+  SquarePlay,
+  ExternalLink,
 } from 'lucide-react';
 
 interface ToolCard {
   id: string;
   title: string;
   description: string;
-  category: 'Developer' | 'Design' | 'Utility';
+  category: 'Developer' | 'Design' | 'Utility' | 'Growth';
   icon: React.ReactNode;
   isReady: boolean;
   badge?: string;
   metaTitle: string;
   metaDesc: string;
+  externalUrl?: string; // when set, the card opens this URL in a new tab instead of an in-app tool view
 }
+
+// Standalone YouTube Growth Copilot app — deployed on its own subdomain,
+// its own login/onboarding/dashboard, own backend. This card just links out.
+const YOUTUBE_APP_URL: string =
+  (import.meta as any).env?.VITE_YOUTUBE_APP_URL || 'https://youtube.brandselevates.online';
+
+// The extension redirects here after the user clicks "Show Result" in its popup.
+// Keep this in sync with WEBAPP_URL in the extension's background.js.
+const DASHBOARD_PATH = '/dashboard';
+const DASHBOARD_TOOL_ID = 'api-collector';
 
 const TOOLS_LIST: ToolCard[] = [
   {
@@ -129,12 +144,53 @@ const TOOLS_LIST: ToolCard[] = [
     metaTitle: 'Free MOV to MP4 Converter Online | Brand Elevate Tools',
     metaDesc: 'Convert .mov video files to .mp4 online for free, up to 200MB. Fast, lossless, browser-based conversion with zero uploads.',
   },
+  {
+    id: DASHBOARD_TOOL_ID,
+    title: 'API Collector Extension',
+    description: 'Install our browser extension to silently capture JSON API requests, then review your selected data right here.',
+    category: 'Utility',
+    icon: <Puzzle className="w-5 h-5 text-indigo-600" />,
+    isReady: true,
+    badge: 'Extension',
+    metaTitle: 'API Collector Browser Extension Dashboard | Brand Elevate Tools',
+    metaDesc: 'Install the Silent API Collector extension to capture JSON API responses, then view your selected requests on this dashboard.',
+  },
+  {
+    id: 'youtube-growth-copilot',
+    title: 'YouTube Growth Copilot',
+    description: 'AI-powered channel strategy: niche suggestions, real analytics, mistakes to avoid, and a weekly video roadmap with thumbnails, captions & hashtags.',
+    category: 'Growth',
+    icon: <SquarePlay className="w-5 h-5 text-red-600" />,
+    isReady: true,
+    badge: 'Premium',
+    metaTitle: 'YouTube Growth Copilot - AI Channel Strategy Tool | Brand Elevate Tools',
+    metaDesc: 'Get AI-powered YouTube channel analytics, mistakes to avoid, and a weekly content roadmap with thumbnail prompts, captions, and hashtags.',
+    externalUrl: YOUTUBE_APP_URL,
+  },
 ];
 
 export default function App() {
   const [activeTool, setActiveTool] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+
+  // If the extension redirects the user to /dashboard (see WEBAPP_URL in the
+  // extension's background.js), open the API Collector tool automatically
+  // instead of landing on the home grid.
+  useEffect(() => {
+    if (window.location.pathname === DASHBOARD_PATH) {
+      setActiveTool(DASHBOARD_TOOL_ID);
+    }
+  }, []);
+
+  // Keep the URL in sync with the active tool so /dashboard is bookmarkable
+  // and shareable, and so "Go Home" restores a clean URL.
+  useEffect(() => {
+    const targetPath = activeTool === DASHBOARD_TOOL_ID ? DASHBOARD_PATH : '/';
+    if (window.location.pathname !== targetPath) {
+      window.history.replaceState(null, '', targetPath);
+    }
+  }, [activeTool]);
 
   // Dynamic Page Title & Meta Description update for SEO
   useEffect(() => {
@@ -188,6 +244,7 @@ export default function App() {
           {activeTool === 'csv-json-converter' && <CsvJsonConverter />}
           {activeTool === 'image-compressor' && <ImageCompressor />}
           {activeTool === 'video-converter' && <VideoConverter />}
+          {/* {activeTool === DASHBOARD_TOOL_ID && <ApiCollectorTool />} */}
 
           {!activeTool && (
             <div className="max-w-6xl w-full mx-auto px-6 py-4 flex-1 flex flex-col justify-between">
@@ -232,7 +289,7 @@ export default function App() {
                 />
 
                 <div className="flex items-center gap-1.5">
-                  {['All', 'Developer', 'Design', 'Utility'].map((cat) => (
+                  {['All', 'Developer', 'Design', 'Utility', 'Growth'].map((cat) => (
                     <button
                       key={cat}
                       onClick={() => setSelectedCategory(cat)}
@@ -254,10 +311,17 @@ export default function App() {
                   <Card
                     key={tool.id}
                     hoverable={tool.isReady}
-                    onClick={() => tool.isReady && setActiveTool(tool.id)}
+                    onClick={() => {
+                      if (!tool.isReady) return;
+                      if (tool.externalUrl) {
+                        window.open(tool.externalUrl, '_blank', 'noopener,noreferrer');
+                      } else {
+                        setActiveTool(tool.id);
+                      }
+                    }}
                     className={`transition-all duration-300 border-slate-200 rounded-xl overflow-hidden group ${
                       !tool.isReady ? 'opacity-60 cursor-not-allowed' : 'hover:shadow-md hover:border-blue-400'
-                    }`}
+                    } ${tool.externalUrl ? 'hover:border-red-400' : ''}`}
                   >
                     <div className="space-y-3">
                       <div className="flex justify-between items-start">
@@ -265,7 +329,10 @@ export default function App() {
                           {tool.icon}
                         </div>
                         {tool.badge && (
-                          <Tag color="blue" className="rounded-full text-[10px] font-bold px-2 py-0 border-none">
+                          <Tag
+                            color={tool.externalUrl ? 'red' : 'blue'}
+                            className="rounded-full text-[10px] font-bold px-2 py-0 border-none"
+                          >
                             {tool.badge}
                           </Tag>
                         )}
@@ -274,14 +341,20 @@ export default function App() {
                       <div>
                         <h3 className="font-bold text-slate-900 text-sm group-hover:text-blue-600 transition flex items-center justify-between">
                           {tool.title}
-                          <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition transform -translate-x-2 group-hover:translate-x-0 text-blue-600" />
+                          {tool.externalUrl ? (
+                            <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition text-red-600" />
+                          ) : (
+                            <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition transform -translate-x-2 group-hover:translate-x-0 text-blue-600" />
+                          )}
                         </h3>
                         <p className="text-slate-500 text-[11px] mt-1 leading-normal line-clamp-2">{tool.description}</p>
                       </div>
 
                       <div className="pt-2 flex items-center justify-between border-t border-slate-100 text-[10px] text-slate-400">
                         <span>Category: {tool.category}</span>
-                        <span className="font-semibold text-blue-600">Launch Tool →</span>
+                        <span className={`font-semibold ${tool.externalUrl ? 'text-red-600' : 'text-blue-600'}`}>
+                          {tool.externalUrl ? 'Open App →' : 'Launch Tool →'}
+                        </span>
                       </div>
                     </div>
                   </Card>

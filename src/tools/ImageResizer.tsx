@@ -12,7 +12,6 @@ import {
   Search,
   Wand2,
 } from 'lucide-react';
-import { AdContainer } from '../components/AdContainer';
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
@@ -269,8 +268,6 @@ export const ImageResizer: React.FC = () => {
           )}
         </div>
       </Card>
-
-      <AdContainer slotType="banner" />
 
       {outputUrl && (
         <Card className="text-center space-y-3 border-0 shadow-lg rounded-2xl bg-gradient-to-b from-emerald-50 to-white">

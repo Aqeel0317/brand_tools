@@ -2,7 +2,6 @@
 import React, { useRef, useState } from 'react';
 import { Card, Button, Alert, message, Progress } from 'antd';
 import { Film, Upload, Download, RefreshCw, ShieldCheck, XCircle } from 'lucide-react';
-import { AdContainer } from '../components/AdContainer';
 
 // mp4box.js is loaded lazily so it doesn't bloat the initial bundle for users
 // who never open this tool. `npm install mp4box` first.
@@ -246,8 +245,6 @@ export const VideoConverter: React.FC = () => {
           </div>
         </Card>
       )}
-
-      <AdContainer slotType="banner" />
 
       {/* SEO Text Block */}
       <div className="p-6 bg-white border border-slate-200 rounded-xl space-y-3 text-slate-600 text-sm">

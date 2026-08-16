@@ -2,7 +2,6 @@
 import React, { useState, } from 'react';
 import { Card, Input, Button, Radio, InputNumber, Alert, message } from 'antd';
 import { Image as ImageIcon, Download, Upload,  RefreshCw } from 'lucide-react';
-import { AdContainer } from '../components/AdContainer';
 
 const { TextArea } = Input;
 
@@ -88,7 +87,6 @@ export const SvgConverter: React.FC = () => {
   const handleDownload = () => {
     if (!previewUrl) return;
 
-    // Trigger Monetag Ad if integrated
     if ((window as any).show_monetag_ad) {
       (window as any).show_monetag_ad();
     }
@@ -225,8 +223,6 @@ export const SvgConverter: React.FC = () => {
           )}
         </Card>
       </div>
-
-      <AdContainer slotType="banner" />
     </div>
   );
 };

@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { Input, Card, Button, Alert, message } from 'antd';
 import { Copy, ShieldCheck, Clock, Key } from 'lucide-react';
-import { AdContainer } from '../components/AdContainer';
 
 const { TextArea } = Input;
 
@@ -148,8 +147,6 @@ export const JwtDecoder: React.FC = () => {
           )}
         </Card>
       </div>
-
-      <AdContainer slotType="in-page-push" />
 
       {/* SEO Section (Crucial for Google Indexing) */}
       <div className="p-6 bg-white border border-slate-200 rounded-xl space-y-4 text-slate-600 text-sm">

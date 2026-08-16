@@ -2,7 +2,6 @@
 import React, { useRef, useState } from 'react';
 import { Card, Button, Slider, Radio, message } from 'antd';
 import { Minimize2, Upload, Download, RefreshCw, ArrowRight } from 'lucide-react';
-import { AdContainer } from '../components/AdContainer';
 
 type OutputFormat = 'image/jpeg' | 'image/webp' | 'image/png';
 
@@ -246,8 +245,6 @@ export const ImageCompressor: React.FC = () => {
           </div>
         </div>
       )}
-
-      <AdContainer slotType="banner" />
 
       {/* SEO Text Block */}
       <div className="p-6 bg-white border border-slate-200 rounded-xl space-y-3 text-slate-600 text-sm">

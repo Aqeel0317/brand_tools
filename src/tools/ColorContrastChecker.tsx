@@ -2,7 +2,6 @@
 import React, { useMemo, useState } from 'react';
 import { Card, Button, Alert, message, Tooltip } from 'antd';
 import { Contrast, Copy, RefreshCw, CheckCircle2, XCircle, Pipette } from 'lucide-react';
-import { AdContainer } from '../components/AdContainer';
 
 // ---- Color math helpers ----
 
@@ -221,8 +220,6 @@ export const ColorContrastChecker: React.FC = () => {
           )}
         </Card>
       </div>
-
-      <AdContainer slotType="in-page-push" />
 
       {/* SEO Text Block */}
       <div className="p-6 bg-white border border-slate-200 rounded-xl space-y-3 text-slate-600 text-sm">

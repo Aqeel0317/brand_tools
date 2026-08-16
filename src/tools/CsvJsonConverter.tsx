@@ -3,7 +3,6 @@ import React, { useState } from 'react';
 import { Card, Input, Button, Radio, Alert, message, Space, Upload as AntUpload } from 'antd';
 import { FileSpreadsheet, Copy, Download, Upload, Trash2, ArrowLeftRight, CheckCircle } from 'lucide-react';
 import Papa from 'papaparse';
-import { AdContainer } from '../components/AdContainer';
 
 const { TextArea } = Input;
 
@@ -233,8 +232,6 @@ export const CsvJsonConverter: React.FC = () => {
           )}
         </Card>
       </div>
-
-      <AdContainer slotType="in-page-push" />
 
       {/* SEO Text Block */}
       <div className="p-6 bg-white border border-slate-200 rounded-xl space-y-3 text-slate-600 text-sm">
